@@ -1,0 +1,91 @@
+<main class="shell">
+  <section class="hero">
+    <p class="eyebrow">Cozy Store</p>
+    <h1>Kelola produk dan transaksi pembelian dalam satu dashboard.</h1>
+    <p class="copy">
+      Frontend Angular ini sudah terhubung ke backend Spring Boot untuk melihat stok produk
+      dan mencatat pembelian barang.
+    </p>
+  </section>
+
+  <section class="layout">
+    <section class="panel panel-form">
+      <div class="panel-head">
+        <h2>Pembelian Barang</h2>
+        <span>Transaksi baru</span>
+      </div>
+
+      <form class="purchase-form" (ngSubmit)="submitPurchase()">
+        <label class="field">
+          <span>Produk</span>
+          <select name="productId" [(ngModel)]="selectedProductId">
+            <option [ngValue]="null">Pilih produk</option>
+            <option *ngFor="let product of products" [ngValue]="product.id">
+              {{ product.name }} - stok {{ product.stock }}
+            </option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Nama pembeli</span>
+          <input type="text" name="buyerName" [(ngModel)]="buyerName" placeholder="Contoh: Martin" />
+        </label>
+
+        <label class="field">
+          <span>Jumlah</span>
+          <input type="number" name="quantity" [(ngModel)]="quantity" min="1" />
+        </label>
+
+        <p *ngIf="purchaseError" class="feedback error">{{ purchaseError }}</p>
+        <p *ngIf="purchaseSuccess" class="feedback success">{{ purchaseSuccess }}</p>
+
+        <button type="submit" [disabled]="submittingPurchase || loadingProducts">
+          {{ submittingPurchase ? 'Menyimpan...' : 'Simpan pembelian' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Produk</h2>
+        <span>{{ products.length }} item</span>
+      </div>
+
+      <p *ngIf="loadingProducts" class="state">Memuat data produk...</p>
+      <p *ngIf="!loadingProducts && !products.length" class="state">Belum ada data produk.</p>
+
+      <div class="grid" *ngIf="!loadingProducts && products.length">
+        <article class="card" *ngFor="let product of products">
+          <p class="category">{{ product.category }}</p>
+          <h3>{{ product.name }}</h3>
+          <p class="price">{{ product.price | currency:'IDR':'symbol':'1.0-0' }}</p>
+          <p class="stock">Stok: {{ product.stock }}</p>
+        </article>
+      </div>
+    </section>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Riwayat Pembelian</h2>
+      <span>{{ purchases.length }} transaksi</span>
+    </div>
+
+    <p *ngIf="loadingPurchases" class="state">Memuat riwayat pembelian...</p>
+    <p *ngIf="!loadingPurchases && !purchases.length" class="state">Belum ada transaksi pembelian.</p>
+
+    <div class="history" *ngIf="!loadingPurchases && purchases.length">
+      <article class="history-card" *ngFor="let purchase of purchases">
+        <div>
+          <p class="category">{{ purchase.productName }}</p>
+          <h3>{{ purchase.buyerName }}</h3>
+        </div>
+        <div class="history-meta">
+          <p>{{ purchase.quantity }} item</p>
+          <p>{{ purchase.totalPrice | currency:'IDR':'symbol':'1.0-0' }}</p>
+          <p>{{ purchase.purchasedAt | date:'medium' }}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>

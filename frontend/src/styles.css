@@ -1,0 +1,22 @@
+:root {
+  --bg: #f7f3ea;
+  --surface: #fffdf8;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5dccf;
+  --accent: #b7791f;
+  --accent-dark: #8c5f18;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(circle at top left, rgba(183, 121, 31, 0.15), transparent 30%),
+    linear-gradient(180deg, #fbf7f1 0%, #f2eadc 100%);
+  color: var(--text);
+}
