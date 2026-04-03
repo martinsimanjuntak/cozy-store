@@ -20,6 +20,9 @@ spring:
 
 cozy-store:
   seed-data: ${COZY_STORE_SEED_DATA:true}
+  jwt:
+    secret: ${COZY_STORE_JWT_SECRET:cozy-store-jwt-secret-key-cozy-store-jwt-secret-key}
+    expiration-minutes: ${COZY_STORE_JWT_EXPIRATION_MINUTES:480}
 
 server:
   port: 8081
