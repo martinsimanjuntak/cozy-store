@@ -1,91 +1,155 @@
 <main class="shell">
-  <section class="hero">
+  <section class="hero" *ngIf="!isLoggedIn">
     <p class="eyebrow">Cozy Store</p>
-    <h1>Kelola produk dan transaksi pembelian dalam satu dashboard.</h1>
+    <h1>Login untuk mengakses dashboard Cozy Store.</h1>
     <p class="copy">
-      Frontend Angular ini sudah terhubung ke backend Spring Boot untuk melihat stok produk
-      dan mencatat pembelian barang.
+      Aplikasi sekarang memakai autentikasi JWT. Setiap user harus login sesuai role yang
+      tersimpan di database.
     </p>
   </section>
 
-  <section class="layout">
-    <section class="panel panel-form">
-      <div class="panel-head">
-        <h2>Pembelian Barang</h2>
-        <span>Transaksi baru</span>
-      </div>
+  <section class="panel login-panel" *ngIf="!isLoggedIn">
+    <div class="panel-head">
+      <h2>Login</h2>
+      <span>JWT Access</span>
+    </div>
 
-      <form class="purchase-form" (ngSubmit)="submitPurchase()">
-        <label class="field">
-          <span>Produk</span>
-          <select name="productId" [(ngModel)]="selectedProductId">
-            <option [ngValue]="null">Pilih produk</option>
-            <option *ngFor="let product of products" [ngValue]="product.id">
-              {{ product.name }} - stok {{ product.stock }}
-            </option>
-          </select>
-        </label>
+    <form class="session-grid" (ngSubmit)="login()">
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" [(ngModel)]="username" />
+      </label>
 
-        <label class="field">
-          <span>Nama pembeli</span>
-          <input type="text" name="buyerName" [(ngModel)]="buyerName" placeholder="Contoh: Martin" />
-        </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" [(ngModel)]="password" />
+      </label>
 
-        <label class="field">
-          <span>Jumlah</span>
-          <input type="number" name="quantity" [(ngModel)]="quantity" min="1" />
-        </label>
+      <button type="submit" class="secondary-button" [disabled]="loggingIn">
+        {{ loggingIn ? 'Login...' : 'Masuk' }}
+      </button>
+    </form>
 
-        <p *ngIf="purchaseError" class="feedback error">{{ purchaseError }}</p>
-        <p *ngIf="purchaseSuccess" class="feedback success">{{ purchaseSuccess }}</p>
+    <p *ngIf="loginError" class="feedback error">{{ loginError }}</p>
+    <p class="role-hint">
+      User default hasil seed: `admin/admin123`, `penjual/penjual123`, `pembeli/pembeli123`.
+    </p>
+  </section>
 
-        <button type="submit" [disabled]="submittingPurchase || loadingProducts">
-          {{ submittingPurchase ? 'Menyimpan...' : 'Simpan pembelian' }}
-        </button>
-      </form>
+  <ng-container *ngIf="isLoggedIn">
+    <section class="hero">
+      <p class="eyebrow">Cozy Store</p>
+      <h1>Kelola produk dan transaksi pembelian dalam satu dashboard.</h1>
+      <p class="copy">
+        Login aktif sebagai <strong>{{ currentUser?.name }}</strong> dengan role
+        <strong>{{ currentUser?.role }}</strong>.
+      </p>
+      <button type="button" class="logout-button" (click)="logout()">Logout</button>
     </section>
 
-    <section class="panel">
+    <section class="layout">
+      <section class="panel panel-form" *ngIf="canCreatePurchase">
+        <div class="panel-head">
+          <h2>Pembelian Barang</h2>
+          <span>Transaksi baru</span>
+        </div>
+
+        <form class="purchase-form" (ngSubmit)="submitPurchase()">
+          <label class="field">
+            <span>Produk</span>
+            <select name="productId" [(ngModel)]="selectedProductId">
+              <option [ngValue]="null">Pilih produk</option>
+              <option *ngFor="let product of products" [ngValue]="product.id">
+                {{ product.name }} - stok {{ product.stock }}
+              </option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Nama pembeli</span>
+            <input type="text" name="buyerName" [(ngModel)]="buyerName" placeholder="Contoh: Martin" />
+          </label>
+
+          <label class="field">
+            <span>Jumlah</span>
+            <input type="number" name="quantity" [(ngModel)]="quantity" min="1" />
+          </label>
+
+          <p *ngIf="purchaseError" class="feedback error">{{ purchaseError }}</p>
+          <p *ngIf="purchaseSuccess" class="feedback success">{{ purchaseSuccess }}</p>
+
+          <button type="submit" [disabled]="submittingPurchase || loadingProducts">
+            {{ submittingPurchase ? 'Menyimpan...' : 'Simpan pembelian' }}
+          </button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Produk</h2>
+          <span>{{ products.length }} item</span>
+        </div>
+
+        <p *ngIf="loadingProducts" class="state">Memuat data produk...</p>
+        <p *ngIf="!loadingProducts && !products.length" class="state">Belum ada data produk.</p>
+
+        <div class="grid" *ngIf="!loadingProducts && products.length">
+          <article class="card" *ngFor="let product of products">
+            <p class="category">{{ product.category }}</p>
+            <h3>{{ product.name }}</h3>
+            <p class="price">{{ product.price | currency:'IDR':'symbol':'1.0-0' }}</p>
+            <p class="stock">Stok: {{ product.stock }}</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel" *ngIf="canViewPurchases">
       <div class="panel-head">
-        <h2>Produk</h2>
-        <span>{{ products.length }} item</span>
+        <h2>Riwayat Pembelian</h2>
+        <span>{{ purchases.length }} transaksi</span>
       </div>
 
-      <p *ngIf="loadingProducts" class="state">Memuat data produk...</p>
-      <p *ngIf="!loadingProducts && !products.length" class="state">Belum ada data produk.</p>
+      <p *ngIf="loadingPurchases" class="state">Memuat riwayat pembelian...</p>
+      <p *ngIf="!loadingPurchases && !purchases.length" class="state">Belum ada transaksi pembelian.</p>
 
-      <div class="grid" *ngIf="!loadingProducts && products.length">
-        <article class="card" *ngFor="let product of products">
-          <p class="category">{{ product.category }}</p>
-          <h3>{{ product.name }}</h3>
-          <p class="price">{{ product.price | currency:'IDR':'symbol':'1.0-0' }}</p>
-          <p class="stock">Stok: {{ product.stock }}</p>
+      <div class="history" *ngIf="!loadingPurchases && purchases.length">
+        <article class="history-card" *ngFor="let purchase of purchases">
+          <div>
+            <p class="category">{{ purchase.productName }}</p>
+            <h3>{{ purchase.buyerName }}</h3>
+          </div>
+          <div class="history-meta">
+            <p>{{ purchase.quantity }} item</p>
+            <p>{{ purchase.totalPrice | currency:'IDR':'symbol':'1.0-0' }}</p>
+            <p>{{ purchase.purchasedAt | date:'medium' }}</p>
+          </div>
         </article>
       </div>
     </section>
-  </section>
 
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Riwayat Pembelian</h2>
-      <span>{{ purchases.length }} transaksi</span>
-    </div>
+    <section class="panel" *ngIf="canViewAuditLogs">
+      <div class="panel-head">
+        <h2>Audit Log</h2>
+        <span>{{ auditLogs.length }} catatan</span>
+      </div>
 
-    <p *ngIf="loadingPurchases" class="state">Memuat riwayat pembelian...</p>
-    <p *ngIf="!loadingPurchases && !purchases.length" class="state">Belum ada transaksi pembelian.</p>
+      <p *ngIf="loadingAuditLogs" class="state">Memuat audit log...</p>
+      <p *ngIf="!loadingAuditLogs && !auditLogs.length" class="state">Belum ada audit log.</p>
 
-    <div class="history" *ngIf="!loadingPurchases && purchases.length">
-      <article class="history-card" *ngFor="let purchase of purchases">
-        <div>
-          <p class="category">{{ purchase.productName }}</p>
-          <h3>{{ purchase.buyerName }}</h3>
-        </div>
-        <div class="history-meta">
-          <p>{{ purchase.quantity }} item</p>
-          <p>{{ purchase.totalPrice | currency:'IDR':'symbol':'1.0-0' }}</p>
-          <p>{{ purchase.purchasedAt | date:'medium' }}</p>
-        </div>
-      </article>
-    </div>
-  </section>
+      <div class="history" *ngIf="!loadingAuditLogs && auditLogs.length">
+        <article class="history-card" *ngFor="let auditLog of auditLogs">
+          <div>
+            <p class="category">{{ auditLog.actionType }}</p>
+            <h3>{{ auditLog.actor }}</h3>
+            <p class="details">{{ auditLog.details }}</p>
+          </div>
+          <div class="history-meta">
+            <p>{{ auditLog.entityName }} #{{ auditLog.entityId }}</p>
+            <p>{{ auditLog.createdAt | date:'medium' }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </ng-container>
 </main>

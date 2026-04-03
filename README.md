@@ -24,7 +24,37 @@ Endpoint contoh:
 - `GET /api/health`
 - `GET /api/products`
 - `GET /api/purchases`
+- `GET /api/audit-logs`
 - `POST /api/purchases`
+
+Role aplikasi:
+
+- `ADMIN`: lihat produk, histori pembelian, audit log, dan membuat pembelian
+- `PENJUAL`: lihat produk, histori pembelian, dan membuat pembelian
+- `PEMBELI`: lihat produk dan membuat pembelian
+
+Autentikasi sekarang memakai JWT melalui endpoint:
+
+```text
+POST /api/auth/login
+```
+
+Implementasi JWT backend memakai library `jjwt` yang di-resolve dari Maven Central.
+
+Contoh body login:
+
+```json
+{
+  "username": "admin",
+  "password": "admin123"
+}
+```
+
+User default hasil seed:
+
+- `admin / admin123`
+- `penjual / penjual123`
+- `pembeli / pembeli123`
 
 Konfigurasi database backend:
 
@@ -41,6 +71,12 @@ POST /api/purchases
   "buyerName": "Martin",
   "quantity": 2
 }
+```
+
+Setiap pembelian akan tercatat ke audit log dan bisa dilihat melalui:
+
+```text
+GET /api/audit-logs
 ```
 
 ## Menjalankan frontend
